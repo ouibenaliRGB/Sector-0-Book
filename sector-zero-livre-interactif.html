@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sector Zero Press — Livre Interactif</title>
+  <style>
+    :root {
+      --bg: #070914;
+      --surface: #101528;
+      --surface-2: #171e38;
+      --text: #e8eefc;
+      --muted: #9aa7c7;
+      --cyan: #00f5ff;
+      --pink: #ff2a85;
+      --gold: #ffd166;
+      --border: rgba(0, 245, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 245, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(255, 42, 133, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 860px) {
+      .app {
+        grid-template-columns: 260px 1fr;
+        align-items: start;
+        padding: 2rem 1.25rem;
+      }
+    }
+
+    .card {
+      background: rgba(16, 21, 40, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--pink);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      color: var(--cyan);
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 1rem 0 0.5rem;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .chapter-btn:hover {
+      border-color: rgba(0, 245, 255, 0.4);
+    }
+
+    .chapter-btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 255, 0.12);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .chapter-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .clue-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+    }
+
+    .clue-item {
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(255, 209, 102, 0.1);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: var(--gold);
+    }
+
+    .clue-empty {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.82rem;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0 0.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      transition: width 250ms ease;
+    }
+
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      background: rgba(0, 245, 255, 0.08);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .scene-title {
+      margin: 0 0 1rem;
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    .scene-body p {
+      margin: 0 0 1rem;
+      font-size: 1.03rem;
+      color: #dde6fa;
+    }
+
+    .choices {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.12), rgba(255, 42, 133, 0.08));
+      border: 1px solid rgba(0, 245, 255, 0.42);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--pink);
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(255, 42, 133, 0.16));
+    }
+
+    .toolbar {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tool-btn {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--muted);
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      color: #fff;
+      border-color: var(--cyan);
+    }
+
+    .badge-ending {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(255, 42, 133, 0.15);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      color: #ff9ec8;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="card">
+      <div class="brand">Sector Zero Press</div>
+      <h1>GEN 0 : PROTOCOLE SILENCE</h1>
+      <div class="meta">Livre interactif • Sauvegarde locale automatique</div>
+
+      <div class="nav-section-title">Progression</div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="progressText" class="meta" style="margin-bottom:0.5rem;">0% découvert</div>
+
+      <div class="nav-section-title">Chapitres visités</div>
+      <div id="chapterList" class="chapter-list"></div>
+
+      <div class="nav-section-title">Indices recueillis</div>
+      <ul id="clueList" class="clue-list"></ul>
+    </aside>
+
+    <main class="card">
+      <div id="chapterTag" class="chapter-tag">Prologue</div>
+      <h2 id="sceneTitle" class="scene-title"></h2>
+      <div id="sceneBody" class="scene-body"></div>
+      <div id="choices" class="choices"></div>
+
+      <div class="toolbar">
+        <span id="statusText" class="meta" style="margin:0;">Sauvegarde active</span>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="btnBack" class="tool-btn" type="button">← Retour</button>
+          <button id="btnReset" class="tool-btn" type="button">Recommencer</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'sector_zero_interactive_book_v1';
+
+      const SCENES = {
+        prologue: {
+          tag: 'Prologue',
+          title: 'La fréquence morte',
+          body: [
+            "Il est 03 h 14 lorsque le terminal de la station relais s'allume seul. Aucun satellite n'est censé traverser le secteur cette nuit, pourtant un fichier texte apparaît dans le tampon de réception.",
+            "En en-tête, une seule mention : « PROTOCOLE SILENCE — ARCHIVE 0 ». Un code d'accès effacé il y a dix ans clignote sous vos doigts."
+          ],
+          clue: 'Fréquence 03:14 détectée sur le relais.',
+          choices: [
+            { label: 'Ouvrir l’archive immédiatement', next: 'archive' },
+            { label: 'Inspecter le journal système avant d’ouvrir', next: 'journal' }
+          ]
+        },
+        journal: {
+          tag: 'Chapitre 1A',
+          title: 'Le journal système',
+          body: [
+            "Les horodatages ne correspondent à aucune heure légale. Quelqu'un a utilisé la passerelle interne avant la coupure générale, en laissant un fragment de signature audio.",
+            "Ce fragment ressemble étrangement au signal de rappel d'un vieux module d'arcade abandonné : NÉON DRIFT."
+          ],
+          clue: 'Signature audio liée au module NÉON DRIFT.',
+          choices: [
+            { label: 'Ouvrir l’archive avec ce filtre audio', next: 'archive_clean' },
+            { label: 'Isoler la station du réseau et écouter la bande', next: 'bande' }
+          ]
+        },
+        archive: {
+          tag: 'Chapitre 1B',
+          title: 'Archive corrompue',
+          body: [
+            "Le fichier s'ouvre dans un grésillement de caractères. La moitié des paragraphes sont remplacés par des blocs noirs, mais une phrase reste lisible :",
+            "« Ne répondez pas au premier signal. Il mesure le temps que vous mettez à douter. »"
+          ],
+          choices: [
+            { label: 'Reconstruire les blocs manquants', next: 'bande' },
+            { label: 'Répondre au signal avec votre identifiant', next: 'fin_echo' }
+          ]
+        },
+        archive_clean: {
+          tag: 'Chapitre 2',
+          title: 'La page intacte',
+          body: [
+            "Le filtre audio nettoie le parasite. Le texte n'est pas un message de détresse : c'est un mode d'emploi rédigé par votre prédécesseur.",
+            "En bas de page figure une coordonnée locale et une question : voulez-vous transmettre la vérité au portail public ou effacer toute trace ?"
+          ],
+          clue: 'Coordonnée interne récupérée : Secteur 0.',
+          choices: [
+            { label: 'Transmettre le dossier complet', next: 'fin_transmission' },
+            { label: 'Sceller l’archive et repartir en silence', next: 'fin_silence' }
+          ]
+        },
+        bande: {
+          tag: 'Chapitre 2B',
+          title: 'La bande magnétique',
+          body: [
+            "En isolant la station, le bruit de fond disparaît. Une voix posée énumère trois chiffres, puis s'interrompt comme si elle attendait une réponse.",
+            "Vous comprenez alors que le livre que vous tenez sous les yeux n'est pas une simple archive : il enregistre chaque choix que vous faites."
+          ],
+          choices: [
+            { label: 'Publier le contenu sur le réseau ouvert', next: 'fin_transmission' },
+            { label: 'Refermer le terminal', next: 'fin_silence' }
+          ]
+        },
+        fin_echo: {
+          tag: 'Fin 1 / 3',
+          title: 'L’écho du relais',
+          body: [
+            "Votre identifiant s'affiche en lettres cyan sur l'écran noir. Pendant une seconde, la station entière semble retenir son souffle.",
+            "Le lendemain matin, un nouveau lecteur recevra exactement le même fichier… avec votre nom à la place de l'expéditeur."
+          ],
+          ending: 'Fin atteinte : L’Écho'
+        },
+        fin_transmission: {
+          tag: 'Fin 2 / 3',
+          title: 'Signal transmis',
+          body: [
+            "Le dossier traverse les relais un à un jusqu'au réseau public. Quelques minutes plus tard, plusieurs lecteurs confirment avoir reçu la copie intacte.",
+            "L'archive n'est plus un secret : elle devient le premier chapitre d'un autre récit."
+          ],
+          ending: 'Fin atteinte : La Transmission'
+        },
+        fin_silence: {
+          tag: 'Fin 3 / 3',
+          title: 'Protocole Silence',
+          body: [
+            "Vous refermez le terminal et laissez la poussière reprendre place sur le clavier. Le relais retombe dans son bourdonnement familier.",
+            "Dehors, la nuit est parfaitement calme. Seul votre carnet garde la trace de ce qui a failli s'ouvrir."
+          ],
+          ending: 'Fin atteinte : Le Silence'
+        }
+      };
+
+      const TOTAL_SCENES = Object.keys(SCENES).length;
+
+      const els = {
+        tag: document.getElementById('chapterTag'),
+        title: document.getElementById('sceneTitle'),
+        body: document.getElementById('sceneBody'),
+        choices: document.getElementById('choices'),
+        chapterList: document.getElementById('chapterList'),
+        clueList: document.getElementById('clueList'),
+        progressFill: document.getElementById('progressFill'),
+        progressText: document.getElementById('progressText'),
+        statusText: document.getElementById('statusText'),
+        btnBack: document.getElementById('btnBack'),
+        btnReset: document.getElementById('btnReset')
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && SCENES[parsed.current]) {
+              return {
+                current: parsed.current,
+                visited: Array.isArray(parsed.visited) ? parsed.visited : [parsed.current],
+                history: Array.isArray(parsed.history) ? parsed.history : [],
+                clues: Array.isArray(parsed.clues) ? parsed.clues : []
+              };
+            }
+          }
+        } catch (_) {}
+        return {
+          current: 'prologue',
+          visited: ['prologue'],
+          history: [],
+          clues: SCENES.prologue.clue ? [SCENES.prologue.clue] : []
+        };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          els.statusText.textContent = 'Progression sauvegardée';
+        } catch (_) {
+          els.statusText.textContent = 'Sauvegarde locale indisponible';
+        }
+      }
+
+      function goToScene(sceneId, pushHistory = true) {
+        if (!SCENES[sceneId]) return;
+        if (pushHistory && state.current !== sceneId) {
+          state.history.push(state.current);
+        }
+        state.current = sceneId;
+        if (!state.visited.includes(sceneId)) {
+          state.visited.push(sceneId);
+        }
+        const clue = SCENES[sceneId].clue;
+        if (clue && !state.clues.includes(clue)) {
+          state.clues.push(clue);
+        }
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function render() {
+        const scene = SCENES[state.current];
+        els.tag.textContent = scene.tag;
+        els.title.textContent = scene.title;
+
+        els.body.innerHTML = '';
+        scene.body.forEach((paragraph) => {
+          const p = document.createElement('p');
+          p.textContent = paragraph;
+          els.body.appendChild(p);
+        });
+
+        if (scene.ending) {
+          const badge = document.createElement('div');
+          badge.className = 'badge-ending';
+          badge.textContent = scene.ending;
+          els.body.appendChild(badge);
+        }
+
+        els.choices.innerHTML = '';
+        if (scene.choices && scene.choices.length) {
+          scene.choices.forEach((choice) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.textContent = choice.label;
+            btn.addEventListener('click', () => goToScene(choice.next, true));
+            els.choices.appendChild(btn);
+          });
+        } else {
+          const replayBtn = document.createElement('button');
+          replayBtn.type = 'button';
+          replayBtn.className = 'choice-btn';
+          replayBtn.textContent = 'Revenir au prologue';
+          replayBtn.addEventListener('click', () => goToScene('prologue', true));
+          els.choices.appendChild(replayBtn);
+        }
+
+        const pct = Math.round((state.visited.length / TOTAL_SCENES) * 100);
+        els.progressFill.style.width = `${pct}%`;
+        els.progressText.textContent = `${pct}% découvert (${state.visited.length}/${TOTAL_SCENES})`;
+
+        els.chapterList.innerHTML = '';
+        state.visited.forEach((id) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chapter-btn' + (id === state.current ? ' active' : '');
+          btn.textContent = SCENES[id].title;
+          btn.addEventListener('click', () => goToScene(id, true));
+          els.chapterList.appendChild(btn);
+        });
+
+        els.clueList.innerHTML = '';
+        if (!state.clues.length) {
+          const li = document.createElement('li');
+          li.className = 'clue-empty';
+          li.textContent = 'Aucun indice pour l’instant.';
+          els.clueList.appendChild(li);
+        } else {
+          state.clues.forEach((clue) => {
+            const li = document.createElement('li');
+            li.className = 'clue-item';
+            li.textContent = clue;
+            els.clueList.appendChild(li);
+          });
+        }
+
+        els.btnBack.disabled = state.history.length === 0;
+      }
+
+      els.btnBack.addEventListener('click', () => {
+        if (!state.history.length) return;
+        const prev = state.history.pop();
+        state.current = prev;
+        saveState();
+        render();
+      });
+
+      els.btnReset.addEventListener('click', () => {
+        state = {
+          current: 'prologue',
+          visited: ['prologue'],
+          history: [],
+          clues: SCENES.prologue.clue ? [SCENES.prologue.clue] : []
+        };
+        saveState();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
